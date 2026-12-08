@@ -1,0 +1,312 @@
+{
+  "subtransaction_first": {
+    "request_id": "REQ-1001",
+    "idempotency_key": "idem-REQ-1001",
+    "strategy": "subtransaction",
+    "committed": false,
+    "item_results": {
+      "r2": {
+        "status": "failed",
+        "detail": "表 accounts 列 name 不允许为 NULL（来源 r2）"
+      },
+      "r5": {
+        "status": "skipped",
+        "detail": "依赖的语句 r2 未生效，级联跳过"
+      },
+      "r1": {
+        "status": "aborted",
+        "detail": "提交时延迟约束冲突 -> [accounts.acct_id unique] 键 {'acct_id': 1} 冲突：r6 与 r1（pending）重复"
+      },
+      "r3": {
+        "status": "aborted",
+        "detail": "延迟约束冲突导致整个事务回滚，本行被连带撤销"
+      },
+      "r6": {
+        "status": "aborted",
+        "detail": "提交时延迟约束冲突 -> [accounts.acct_id unique] 键 {'acct_id': 1} 冲突：r6 与 r1（pending）重复"
+      },
+      "r7": {
+        "status": "aborted",
+        "detail": "延迟约束冲突导致整个事务回滚，本行被连带撤销"
+      },
+      "r4": {
+        "status": "aborted",
+        "detail": "延迟约束冲突导致整个事务回滚，本行被连带撤销"
+      },
+      "r8": {
+        "status": "aborted",
+        "detail": "延迟约束冲突导致整个事务回滚，本行被连带撤销"
+      }
+    },
+    "committed_rows": [],
+    "replayed": false,
+    "note": "延迟约束直到 COMMIT 才检查，savepoint 无法隔离，全有或全无"
+  },
+  "subtransaction_retry": {
+    "request_id": "REQ-1001",
+    "idempotency_key": "idem-REQ-1001",
+    "strategy": "subtransaction",
+    "committed": false,
+    "item_results": {
+      "r2": {
+        "status": "failed",
+        "detail": "表 accounts 列 name 不允许为 NULL（来源 r2）"
+      },
+      "r5": {
+        "status": "skipped",
+        "detail": "依赖的语句 r2 未生效，级联跳过"
+      },
+      "r1": {
+        "status": "aborted",
+        "detail": "提交时延迟约束冲突 -> [accounts.acct_id unique] 键 {'acct_id': 1} 冲突：r6 与 r1（pending）重复"
+      },
+      "r3": {
+        "status": "aborted",
+        "detail": "延迟约束冲突导致整个事务回滚，本行被连带撤销"
+      },
+      "r6": {
+        "status": "aborted",
+        "detail": "提交时延迟约束冲突 -> [accounts.acct_id unique] 键 {'acct_id': 1} 冲突：r6 与 r1（pending）重复"
+      },
+      "r7": {
+        "status": "aborted",
+        "detail": "延迟约束冲突导致整个事务回滚，本行被连带撤销"
+      },
+      "r4": {
+        "status": "aborted",
+        "detail": "延迟约束冲突导致整个事务回滚，本行被连带撤销"
+      },
+      "r8": {
+        "status": "aborted",
+        "detail": "延迟约束冲突导致整个事务回滚，本行被连带撤销"
+      }
+    },
+    "committed_rows": [],
+    "replayed": true,
+    "note": "丢回执重试：幂等日志命中，返回首次执行结果"
+  },
+  "precheck_first": {
+    "request_id": "REQ-1001",
+    "idempotency_key": "idem-REQ-1001",
+    "strategy": "precheck",
+    "committed": true,
+    "item_results": {
+      "r2": {
+        "status": "rejected",
+        "detail": "预检：列 name 为 NOT NULL 但值为空，拒绝写入"
+      },
+      "r5": {
+        "status": "skipped",
+        "detail": "依赖的语句 r2 未生效，级联跳过"
+      },
+      "r6": {
+        "status": "rejected",
+        "detail": "预检：唯一键 ('acct_id',)=(1,) 与已存在/本批行冲突，拒绝写入"
+      },
+      "r3": {
+        "status": "rejected",
+        "detail": "预检：外键 acct_id=999 在 accounts.acct_id 中无对应行（含本批投影），拒绝写入"
+      },
+      "r1": {
+        "status": "applied",
+        "detail": "写入并在提交后保留"
+      },
+      "r7": {
+        "status": "applied",
+        "detail": "写入并在提交后保留"
+      },
+      "r4": {
+        "status": "applied",
+        "detail": "写入并在提交后保留"
+      },
+      "r8": {
+        "status": "applied",
+        "detail": "写入并在提交后保留"
+      }
+    },
+    "committed_rows": [
+      {
+        "table": "accounts",
+        "acct_id": 1,
+        "name": "alice",
+        "_item_id": "r1"
+      },
+      {
+        "table": "nodes",
+        "node_id": "n1",
+        "parent_id": "n2",
+        "_item_id": "r7"
+      },
+      {
+        "table": "nodes",
+        "node_id": "n2",
+        "parent_id": "n1",
+        "_item_id": "r8"
+      },
+      {
+        "table": "orders",
+        "order_id": "o2",
+        "acct_id": 1,
+        "_item_id": "r4"
+      }
+    ],
+    "replayed": false,
+    "note": "延迟约束在写入前即按投影状态检查，违规分支被隔离，其余分支提交"
+  },
+  "precheck_retry": {
+    "request_id": "REQ-1001",
+    "idempotency_key": "idem-REQ-1001",
+    "strategy": "precheck",
+    "committed": true,
+    "item_results": {
+      "r2": {
+        "status": "rejected",
+        "detail": "预检：列 name 为 NOT NULL 但值为空，拒绝写入"
+      },
+      "r5": {
+        "status": "skipped",
+        "detail": "依赖的语句 r2 未生效，级联跳过"
+      },
+      "r6": {
+        "status": "rejected",
+        "detail": "预检：唯一键 ('acct_id',)=(1,) 与已存在/本批行冲突，拒绝写入"
+      },
+      "r3": {
+        "status": "rejected",
+        "detail": "预检：外键 acct_id=999 在 accounts.acct_id 中无对应行（含本批投影），拒绝写入"
+      },
+      "r1": {
+        "status": "applied",
+        "detail": "写入并在提交后保留（幂等命中：回放首次结果，未再次执行）"
+      },
+      "r7": {
+        "status": "applied",
+        "detail": "写入并在提交后保留（幂等命中：回放首次结果，未再次执行）"
+      },
+      "r4": {
+        "status": "applied",
+        "detail": "写入并在提交后保留（幂等命中：回放首次结果，未再次执行）"
+      },
+      "r8": {
+        "status": "applied",
+        "detail": "写入并在提交后保留（幂等命中：回放首次结果，未再次执行）"
+      }
+    },
+    "committed_rows": [
+      {
+        "table": "accounts",
+        "acct_id": 1,
+        "name": "alice",
+        "_item_id": "r1"
+      },
+      {
+        "table": "nodes",
+        "node_id": "n1",
+        "parent_id": "n2",
+        "_item_id": "r7"
+      },
+      {
+        "table": "nodes",
+        "node_id": "n2",
+        "parent_id": "n1",
+        "_item_id": "r8"
+      },
+      {
+        "table": "orders",
+        "order_id": "o2",
+        "acct_id": 1,
+        "_item_id": "r4"
+      }
+    ],
+    "replayed": true,
+    "note": "丢回执重试：幂等日志命中，返回首次执行结果"
+  },
+  "naive_子事务策略": {
+    "request_id": "REQ-2002",
+    "idempotency_key": "idem-REQ-2002",
+    "strategy": "subtransaction",
+    "committed": true,
+    "item_results": {
+      "l1": {
+        "status": "applied",
+        "detail": "写入并在提交后保留"
+      },
+      "l2": {
+        "status": "applied",
+        "detail": "写入并在提交后保留"
+      }
+    },
+    "committed_rows": [
+      {
+        "table": "ingest_logs",
+        "line": "tick-1",
+        "source": "agent-a",
+        "_item_id": "l1"
+      },
+      {
+        "table": "ingest_logs",
+        "line": "tick-1",
+        "source": "agent-a",
+        "_item_id": "l1"
+      },
+      {
+        "table": "ingest_logs",
+        "line": "tick-2",
+        "source": "agent-a",
+        "_item_id": "l2"
+      },
+      {
+        "table": "ingest_logs",
+        "line": "tick-2",
+        "source": "agent-a",
+        "_item_id": "l2"
+      }
+    ],
+    "replayed": false,
+    "note": ""
+  },
+  "naive_预检策略": {
+    "request_id": "REQ-2002",
+    "idempotency_key": "idem-REQ-2002",
+    "strategy": "precheck",
+    "committed": true,
+    "item_results": {
+      "l1": {
+        "status": "applied",
+        "detail": "写入并在提交后保留"
+      },
+      "l2": {
+        "status": "applied",
+        "detail": "写入并在提交后保留"
+      }
+    },
+    "committed_rows": [
+      {
+        "table": "ingest_logs",
+        "line": "tick-1",
+        "source": "agent-a",
+        "_item_id": "l1"
+      },
+      {
+        "table": "ingest_logs",
+        "line": "tick-1",
+        "source": "agent-a",
+        "_item_id": "l1"
+      },
+      {
+        "table": "ingest_logs",
+        "line": "tick-2",
+        "source": "agent-a",
+        "_item_id": "l2"
+      },
+      {
+        "table": "ingest_logs",
+        "line": "tick-2",
+        "source": "agent-a",
+        "_item_id": "l2"
+      }
+    ],
+    "replayed": false,
+    "note": "延迟约束在写入前即按投影状态检查，违规分支被隔离，其余分支提交"
+  }
+}
